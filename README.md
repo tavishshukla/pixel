@@ -11,7 +11,8 @@ a procedural world generation playground. the plan is to turn this into a proper
 - seed box so you can revisit a world
 - copy seed button for sharing a world with someone else
 - terrain height and detail sliders
-- slightly different terrain colors for wetter and drier areas
+- regional temperature and moisture fields that create broad biome zones
+- elevation-aware climate cooling and biome-based terrain colours
 - random seed button for quick exploring
 - remembers the last seed and settings between launches
 
@@ -38,9 +39,10 @@ no asset packs or plugins needed.
 - [x] terrain height and detail controls
 - [x] save the last-used world settings
 - [x] copy a seed to the clipboard
-- [ ] terrain settings you can tweak live
-- [ ] biomes and climate
-- [ ] save and load world presets
+- [ ] live terrain regeneration while adjusting settings
+- [x] first regional biome colours driven by temperature and moisture
+- [ ] editable climate controls and a biome legend
+- [x] save and load world presets
 - [ ] rivers and erosion
 - [ ] export heightmaps and meshes
 - [ ] visual node graph
@@ -61,4 +63,4 @@ pixel/
 
 github actions also opens the project headlessly and tries to boot the scene on pushes and pull requests.
 
-early days for now. the goal is real features and small commits, not pretending it's finished already.
+the biome colours are an early procedural approximation, not a full climate simulation yet. the goal is real features and small commits, not pretending it's finished already.
