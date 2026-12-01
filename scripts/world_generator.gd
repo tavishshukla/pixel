@@ -30,6 +30,20 @@ func generate_world(seed_value: int) -> void:
 	detail.fractal_octaves = 3
 	detail.frequency = 0.065
 
+	var temperature_noise := FastNoiseLite.new()
+	temperature_noise.seed = seed_value + 104729
+	temperature_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	temperature_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	temperature_noise.fractal_octaves = 3
+	temperature_noise.frequency = 0.009
+
+	var moisture_noise := FastNoiseLite.new()
+	moisture_noise.seed = seed_value + 130363
+	moisture_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	moisture_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	moisture_noise.fractal_octaves = 3
+	moisture_noise.frequency = 0.012
+
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_material(_terrain_material())
@@ -48,8 +62,12 @@ func generate_world(seed_value: int) -> void:
 			var elevation := (broad * 0.82 + fine * 0.18) * height_scale
 			elevation = elevation * island_falloff - 1.5
 			var position := Vector3(px, elevation, pz)
-			var moisture := detail.get_noise_2d(px * 0.35, pz * 0.35)
-			surface.set_color(_terrain_color(elevation, moisture))
+			var latitude_cooling := abs(pz) / half_size * 0.42
+			var altitude_cooling := max(elevation, 0.0) / height_scale * 0.38
+			var local_temperature := 0.72 - latitude_cooling - altitude_cooling
+			local_temperature += temperature_noise.get_noise_2d(px, pz) * 0.16
+			var local_moisture := 0.5 + moisture_noise.get_noise_2d(px, pz) * 0.5
+			surface.set_color(_biome_color(elevation, local_temperature, local_moisture))
 			surface.add_vertex(position)
 
 	for z in range(resolution - 1):
@@ -77,19 +95,30 @@ func _terrain_material() -> StandardMaterial3D:
 	return material
 
 
-func _terrain_color(height: float, moisture: float) -> Color:
-	if height < -1.0:
-		return Color(0.76, 0.70, 0.49)
-	if height < 2.0:
-		if moisture < -0.25:
-			return Color(0.58, 0.53, 0.32)
-		return Color(0.31, 0.48, 0.28)
-	if height < 7.0:
-		if moisture > 0.12:
-			return Color(0.16, 0.34, 0.20)
-		if moisture < -0.28:
-			return Color(0.48, 0.43, 0.29)
-		return Color(0.24, 0.39, 0.23)
-	if height < 12.0:
-		return Color(0.36, 0.37, 0.34)
-	return Color(0.82, 0.83, 0.80)
+func _biome_color(height: float, temperature: float, moisture: float) -> Color:
+	# Beaches sit just above the water line.
+	if height < -0.6:
+		return Color(0.76, 0.69, 0.49)
+
+	# High elevations become rocky, then snowy regardless of lowland climate.
+	if height > 14.0:
+		return Color(0.88, 0.89, 0.87)
+	if height > 9.0:
+		if temperature < 0.34:
+			return Color(0.78, 0.82, 0.82)
+		return Color(0.43, 0.44, 0.41)
+
+	if temperature < 0.22:
+		return Color(0.68, 0.73, 0.69)
+	if temperature < 0.38:
+		if moisture > 0.48:
+			return Color(0.20, 0.34, 0.29)
+		return Color(0.52, 0.55, 0.48)
+
+	if moisture < 0.24:
+		return Color(0.72, 0.59, 0.36)
+	if moisture > 0.72:
+		return Color(0.13, 0.34, 0.19)
+	if moisture > 0.52:
+		return Color(0.22, 0.43, 0.25)
+	return Color(0.39, 0.51, 0.29)
