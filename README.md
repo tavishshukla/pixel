@@ -1,5 +1,15 @@
 # pixel
 
+## standalone Windows engine / editor (current preview)
+
+Pixel now has an independent desktop editor preview that runs without Godot. Download [v0.2.0-preview](https://github.com/txvish22/pixel/releases/tag/v0.2.0-preview), extract the Windows x64 ZIP and run `Pixel.exe`. The release includes nine placeable assets, object movement via left-drag, elevation adjustment via Shift + left-drag, and matching desktop source and build instructions in the ZIP. Core tests passed according to the release notes; interactive Windows testing is still pending.
+
+[Download Windows x64](https://github.com/txvish22/pixel/releases/download/v0.2.0-preview/Pixel-Windows-x64-preview-2.zip) · [Pixel website](https://txvish22.github.io/pixel/)
+
+## original Godot prototype
+
+The sections below describe the earlier procedural terrain prototype retained on `main`, not the standalone desktop editor.
+
 a procedural world generation playground. the plan is to turn this into a proper world-building tool, one working feature at a time.
 
 ## what's in it right now
